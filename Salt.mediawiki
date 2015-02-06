@@ -1,0 +1,302 @@
+== Introduccion ==
+
+;Salt:
+:   Is a configuration management system, capable of maintaining remote nodes in defined states (for example, ensuring that specific packages are installed and specific services are running).
+:   Is a distributed remote execution system used to execute commands and query data on remote nodes, either individually or by arbitrary selection criteria
+
+;Master:
+:   The Salt master is the central server that all minions connect to. Commands are run on the minions through the master, and minions send data back to the master (unless otherwise redirected with a returner). It is started with the salt-master program.
+
+;Minion:
+:   Salt minions are the potentially hundreds or thousands of servers that may be queried and controlled from the master.
+
+== Datos ==
+
+Master:
+    IP: 10.30.0.16
+    Hostname: salt.synaptic.cl
+
+
+The configuration files will be installed to /etc/salt and are named after the respective components, /etc/salt/master and /etc/salt/minion.
+
+== Instalar SALT Master en Ubuntu ==
+
+Ejecutamos lo siguiente:
+
+{{Comando|sudo add-apt-repository ppa:saltstack/salt
+sudo apt-get update
+sudo apt-get install salt-master}}
+
+Si Ubuntu es menor al 12.10, hay que agregar '''python-software-properties''' para tener el comando add-apt-repository. Lo anterior se realiza con:
+
+{{Comando|sudo apt-get install python-software-properties}}
+
+== Configurar SALT Master en Ubuntu ==
+
+# Editamos el archivo master:
+#: {{Comando|sudo vim /etc/salt/master}}
+# Agregamos la ip para hacer el bind:
+#: <nowiki>- #interface: 0.0.0.0</nowiki>
+#: <nowiki>+ interface: 0.0.0.0</nowiki>
+
+== Instalar SALT Minion==
+
+=== Ubuntu ===
+
+==== Arreglar locales ====
+
+Para arreglar las locales:
+    
+{{Comando| sudo locale-gen en_US en_US.UTF-8 es_CL es_CL.UTF-8 && sudo dpkg-reconfigure locales}}
+
+Más informacion [http://wiki.synaptic.cl/wiki/HowTo_Arreglar_error_de_Locales_en_Ubuntu/ Arreglar locales en Ubuntu]
+
+==== Instalar minion ====
+
+Ejecutamos lo siguiente:
+
+# Agregar repositorio:
+#: {{Comando|sudo add-apt-repository ppa:saltstack/salt}}
+# Actualizar el listado de paquetes:
+#: {{Comando|sudo apt-get update}}
+# Instalar salt-minion:
+#: {{Comando|sudo apt-get install salt-minion}}
+
+
+Si Ubuntu es menor al 12.10, hay que agregar '''python-software-properties''' para tener el comando add-apt-repository. Lo anterior se realiza con:
+
+{{Comando|sudo apt-get install python-software-properties}}
+
+=== CentOS ===
+
+==== Habilitar repositorio epel ====
+
+# epel para RHEL 5:
+#: {{Root|rpm -Uvh http://mirror.pnl.gov/epel/5/i386/epel-release-5-4.noarch.rpm}}
+# epel para RHEL 6:
+#: {{Root|rpm -Uvh http://ftp.linux.ncsu.edu/pub/epel/6/i386/epel-release-6-8.noarch.rpm}}
+
+==== Instalar minion ====
+
+Ejecutamos lo siguiente para CentOS:
+
+# Instalamos el minion:
+#: {{Root|yum install salt-minion}}
+# Configuramos el inicio:
+#: {{Root|chkconfig salt-minion on}}
+# Iniciamos el servicio:
+#: {{Root|service salt-minion start}}
+
+=== Windows ===
+
+==== Descargar ejecutable ====
+Descargamos la ultima version desde [http://docs.saltstack.com/topics/installation/windows.html aqui], si es de 32 bits buscamos la ultima version para win32 o si es de 64 bits la ultima AMD64
+
+==== Instalar ====
+
+Hacemos doble click en el ejecutable y seguimos los pasos. Poniendo atención en el anotar el hostname del master y del minion.
+
+== Configurar SALT Minion en Linux==
+
+# Editamos el archivo minion:
+#: {{Root|vim /etc/salt/minion}}
+# Agregamos la ip del master:
+#: <nowiki>- #master: salt</nowiki>
+#: <nowiki>+ master: salt.synaptic.cl</nowiki>
+# Reiniciamos el Servicio:
+#: {{Root|service salt-minion restart}}
+
+== Aceptar Key de Minion ==
+
+Ejecutamos lo siguiente como root:
+
+{{Root|salt-key -L}}
+
+== Reglas de Firewall en Master==
+
+El servidor de salt trabaja en los puertos tcp/4505 and tcp/4506:
+   
+{{Root|iptables -A INPUT -m state --state new -m tcp -p tcp --dport 4505 -j ACCEPT
+iptables -A INPUT -m state --state new -m tcp -p tcp --dport 4506 -j ACCEPT}}
+
+
+== Uso SALT ==
+
+* Mostrar la version:
+    salt --version
+
+* Ejecutar un comando con verbose:
+    salt -v comando
+    salt -v '*' test.ping
+
+* Ejecutar un comando en el monion:
+    salt '*' cmd.run 'ls -l /etc'
+
+* Instalar un packete
+    salt '*' pkg.install vim
+
+* Listar todas las public key:
+    salt-key -L
+
+* Aceptar todas las public key pendietes:
+    salt-key -A
+
+* Ver estado de los minion:
+    salt '*.synaptic.cl' test.ping 
+
+* Hacer match por OS:
+    salt -G 'os:Ubuntu' test.ping
+
+* Hacer match por Arquitectura:
+    salt -G 'cpuarch:x86_64' grains.item num_cpus
+
+* Hacer match por IP:
+    salt -G 'ipv4:10.30.0.89' test.ping
+
+* Ver la configuracion de red:
+    salt '*' ip.get_network_settings
+
+* Listar todos los Grains:
+    salt '*' grains.ls
+
+* Ver la informacion en pillars:
+    salt '*' pillar.items
+
+* Hacer match por nombre y os:
+    salt -C 'webserv* and G@os:Debian or E@web-dc1-srv.*' test.ping
+
+* Listar las vms en kvm:
+    salt 'kvm*' virt.list_active_vms
+
+* Actualizar el indice de paquetes:
+    salt '*' pkg.refresh_db
+
+== Salt gitfs ==
+
+    sudo apt-get install git-core
+    
+[https://salt.readthedocs.org/en/latest/topics/tutorials/gitfs.html GitFS Backend Walkthrough]
+
+== Manejo de SSH AUTHORIZED_KEY ==
+
+=== Instalar salt en el minion ===
+
+=== Ejecutar en el Master como root ===
+    {{Root|salt '*' state.highstate}}
+
+[http://docs.saltstack.com/ref/states/all/salt.states.ssh_auth.html Mas Informacion]
+
+== Salt States ==
+
+[https://github.com/saltstack/salt-states Salt States de Salt]
+[https://github.com/ConsumerAffairs/salt-states Salt States de ConsumerAffairs]
+[https://github.com/mawoh/salt-states-base Salt States de mawoh]
+
+== Salt Pillar ==
+
+[http://salt.readthedocs.org/en/latest/topics/pillar/ Salt Pillar]
+
+=== Refrescar la informacion de Pillar ===
+  salt '*' saltutil.refresh_pillar
+
+== Repositorios para Windows ==
+The Salt Windows Software Repository provides a package manager and software repository similar to what is provided by yum and apt on Linux.
+It permits the installation of software using the installers on remote windows machines. In many senses, the operation is similar to that of the other package managers salt is aware of:
+
+salt-run winrepo.update_git_repos
+salt-run winrepo.genrepo
+salt -G 'os:Windows' pkg.refresh_db
+
+salt -G 'os:Windows' pkg.list_pkgs
+
+[https://github.com/saltstack/salt-winrepo Win Repo]
+[http://docs.saltstack.com/ref/windows-package-manager.html Windows Package Manager]
+
+=== Instalar Chrome ===
+salt -G 'os:Windows' pkg.install chrome
+
+=== Packages management under Windows 2003 ===
+
+On windows server 2003, you need to install optional windows component "wmi windows installer provider" to have full list of installed packages. If you don't have this, salt-minion can't report some installed software.
+
+[http://docs.saltstack.com/ref/windows-package-manager.html Mas Informacion]
+
+== Nagios y Salt ==
+* http://mathias-kettner.com/check_mk.html
+* http://mathias-kettner.com/check_mk_introduction.html
+* http://hveem.no/icinga-configuration-generation-using-salt
+* http://hveem.no/salt-icinga-nrpe-replacement
+* https://groups.google.com/forum/#!topic/salt-users/eBkq1T1MA0U
+
+== Salt Vim ==
+
+Descargamos los plugin necesario:
+    {{Root|git clone https://github.com/saltstack/salt-vim.git}}
+    {{Root|mkdir ~/.vim/}}
+    {{Root|cp -r ftdetect ftplugin syntax  ~/.vim/}}
+    
+Configuramos vimrc:
+    {{Root|vim ~/.vimrc}}
+
+    set nocompatible
+    set tabstop=2
+    set shiftwidth=2
+    set softtabstop=2
+    set expandtab
+    retab
+
+[https://github.com/saltstack/salt-vim Mas Informacion]
+
+== Salt SELinux ==
+
+Ejemplo:
+
+  enforcing:
+      selinux.mode
+
+  samba_create_home_dirs:
+      selinux.boolean:
+        - value: True
+        - persist: True
+
+[http://docs.saltstack.com/ref/states/all/salt.states.selinux.html Mas Informacion]
+
+== Link de Interes ==
+* [http://docs.saltstack.com/ Documentacion de Salt ]
+* [http://docs.saltstack.com/topics/tutorials/walkthrough.html Paseo por Salt]
+* [http://docs.saltstack.com/ref/modules/all/index.html Listado de modulos de Salt]
+* [https://github.com/saltstack/ Salt en GitHib]
+* [https://salt.readthedocs.org/en/latest/contents.html Salt en Read the Docs]
+* [http://saltstarters.org Salt codigos de ejemplo]
+
+== Salt Peer Publish ==
+Salt Peer Publish permite que minions, con la debida autorizacion, puedan publicar comandos en el master.<br>
+Un ejemplo de lo anterior seria:
+
+{{Comando|sudo salt-call publish.publish \* test.ping}}
+
+[https://salt.readthedocs.org/en/latest/ref/peer.html Leer mas]
+
+== Glosario ==
+
+;minion id:
+:   A unique identifier for a given minion. By default the minion id is the FQDN of that host but this can be
+overridden.
+:   Each minion needs a unique identifier. By default when a minion starts for the first time it chooses its FQDN (fully qualified domain name) as that identifier.
+
+;Grains:
+:    Static bits of information that a minion collects about the system when the minion first starts.
+:   This data includes information about the operating system that is running, CPU architecture and much more. The grains system is used throughout Salt to deliver platform data to many components and to users.
+:   Grains can also be statically set, this makes it easy to assign values to minions for grouping and managing. A common practice is to assign grains to minions to specify what the role or roles a minion might be. These static grains can be set in the minion configuration file or via the grains.setval function.
+
+;Targeting:
+:   Salt allows for minions to be targeted based on a wide range of criteria. The default targeting system uses globular expressions to match minions, hence if there are minions named larry1, larry2, curly1 and curly2, a glob of larry* will match larry1 and larry2, and a glob of *1 will match larry1 and curly1.
+
+;Salt States:
+:   Salt States, or the State System is the component of Salt made for configuration management. The State system is a fully functional configuration management system which has been designed to be exceptionally powerful while still being simple to use, fast, lightweight, deterministic and with salty levels of flexibility.
+
+;Node group:
+:   A predefined group of minions declared in the master configuration file nodegroups setting as a compound target.
+
+;Compound matcher:
+:   A combination of many target definitions that can be combined with boolean operators.
