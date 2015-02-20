@@ -23,18 +23,18 @@ The configuration files will be installed to /etc/salt and are named after the r
 
 Ejecutamos lo siguiente:
 
-{{Comando|sudo add-apt-repository ppa:saltstack/salt
-sudo apt-get update
-sudo apt-get install salt-master}}
+    sudo add-apt-repository ppa:saltstack/salt
+    sudo apt-get update
+    sudo apt-get install salt-master
 
 Si Ubuntu es menor al 12.10, hay que agregar '''python-software-properties''' para tener el comando add-apt-repository. Lo anterior se realiza con:
 
-{{Comando|sudo apt-get install python-software-properties}}
+    sudo apt-get install python-software-properties
 
 == Configurar SALT Master en Ubuntu ==
 
 # Editamos el archivo master:
-#: {{Comando|sudo vim /etc/salt/master}}
+#: sudo vim /etc/salt/master
 # Agregamos la ip para hacer el bind:
 #: <nowiki>- #interface: 0.0.0.0</nowiki>
 #: <nowiki>+ interface: 0.0.0.0</nowiki>
@@ -47,7 +47,7 @@ Si Ubuntu es menor al 12.10, hay que agregar '''python-software-properties''' pa
 
 Para arreglar las locales:
     
-{{Comando| sudo locale-gen en_US en_US.UTF-8 es_CL es_CL.UTF-8 && sudo dpkg-reconfigure locales}}
+    sudo locale-gen en_US en_US.UTF-8 es_CL es_CL.UTF-8 && sudo dpkg-reconfigure locales
 
 Más informacion [http://wiki.synaptic.cl/wiki/HowTo_Arreglar_error_de_Locales_en_Ubuntu/ Arreglar locales en Ubuntu]
 
@@ -56,16 +56,16 @@ Más informacion [http://wiki.synaptic.cl/wiki/HowTo_Arreglar_error_de_Locales_e
 Ejecutamos lo siguiente:
 
 # Agregar repositorio:
-#: {{Comando|sudo add-apt-repository ppa:saltstack/salt}}
+#: sudo add-apt-repository ppa:saltstack/salt
 # Actualizar el listado de paquetes:
-#: {{Comando|sudo apt-get update}}
+#: sudo apt-get update
 # Instalar salt-minion:
-#: {{Comando|sudo apt-get install salt-minion}}
+#: sudo apt-get install salt-minion
 
 
 Si Ubuntu es menor al 12.10, hay que agregar '''python-software-properties''' para tener el comando add-apt-repository. Lo anterior se realiza con:
 
-{{Comando|sudo apt-get install python-software-properties}}
+    sudo apt-get install python-software-properties
 
 === CentOS ===
 
@@ -273,7 +273,7 @@ Ejemplo:
 Salt Peer Publish permite que minions, con la debida autorizacion, puedan publicar comandos en el master.<br>
 Un ejemplo de lo anterior seria:
 
-{{Comando|sudo salt-call publish.publish \* test.ping}}
+    sudo salt-call publish.publish \* test.ping
 
 [https://salt.readthedocs.org/en/latest/ref/peer.html Leer mas]
 
