@@ -235,3 +235,15 @@ Creamos una instancia con el siguiente commando
 
 
 
+## Otros comandos de utilidad
+
+ * docker ps (-a)
+ * docker images (-a)
+ * docker rm
+ * docker rmi
+
+## Tareas para la casa
+
+* Revisar las imagenes que hay en: [hub.docker.com](https://registry.hub.docker.com/search?q=library)
+  - En particular las de Platanus https://registry.hub.docker.com/u/platanus
+* Revisar [Fig.sh](http://www.fig.sh/)
