@@ -1,4 +1,4 @@
-# Episode 3 - Docker
+# Episode 3 - Intro to Docker
 ## Instalar
 ### Ubuntu 14.04
 
@@ -89,7 +89,8 @@ En docker podemos conectar distintos container, para que puedan comunicarse entr
 Por ejemplo si tenemos un servicio Web en un container, podemos conectarlo con mysql que esta corriendo en otro container.
 
 
-## Creando nuestra primer container
+## Usando Docker
+### Creando nuestra primer container
 
 Mucho blabla, vamos a probar docker y levantar nuestra primera máquina. Levantaremos un ubuntu:14.04
 
@@ -126,7 +127,7 @@ Ahora levantemos un *container* con la *image* ubuntu_gawk
 Y como vemos ya tenemos instalado gawk
     
 
-## Container con Volume
+### Container con Volume
 
 Levantaremos un *container* con un volumen
 
@@ -142,3 +143,95 @@ Luego podemos crear una o varias instancias con este volumen (ej: data de mysql 
 
     docker run -i -t  --volumes-from datadata ubuntu:14.04 /bin/bash
     ls -l /datadata/
+
+
+### Primer servicio Web
+
+
+    apt-get install python -y
+    docker run -i -t  -p 10001:8000 ubuntu:14.04 /bin/bash  
+    cd /var/log/
+
+    python -m SimpleHTTPServer
+
+En mac tenemos que ver cual es la ip para acceder a docker
+
+    boot2docker ip
+    192.168.59.103
+    
+Luego accedemos a http://192.168.59.103:10001/
+
+### Ejemplo un poco más complejo
+
+Digamos en un proyecto tenemos que utiliza la siguiente configuración:
+
+ * Python
+ * Elasticsearch
+ * Mysql
+ 
+Levantemos este ambiente de desarrollo.
+
+
+Levantemos mysql:
+
+    docker run -e MYSQL_ROOT_PASSWORD='root' --name='db_linking_example' mysql
+
+Levantemos elasticsearch:
+
+    docker run --name='elastic_linking_example' elasticsearch
+
+Levantemos una instancia para python y linkeamos a elasticsearch y mysql.
+
+    docker run -i -t --name='linking_example' --link elastic_linking_example:elasticsearch_1 --link  db_linking_example:db1 ubuntu /bin/bash
+
+
+Creamos un archivo llamado index.py, con nuestro programa python:
+
+    # -*- coding: utf-8 -*-
+    from random import randint
+    from datetime import datetime
+    from elasticsearch import Elasticsearch
+
+    elastic = Elasticsearch(['elasticsearch_1']) #Gracias a la autoconfiguración de /etc/hosts
+    id = randint(1, 100000)
+    elastic.index(index="my-index", doc_type="test-type", id=id, body={"any": "data", "timestamp": datetime.now()})
+    print elastic.get(index="my-index", doc_type="test-type", id=id)
+
+
+Instalamos las dependencias:
+
+    apt-get update
+    apt-get install python python-pip
+    pip install elasticsearch
+
+y executamos
+
+    python index.py
+
+
+### Dockerfile
+
+Existe un archivo llamado Dockerfile, que se define,  para que cuando levantemos una imagen, ya haya ejecutado algunos comandos. Tomando el ejemplo anterior, el docker file se vería así:
+
+    FROM ubuntu:14.04
+
+    RUN apt-get update && apt-get install -y \
+      python \
+      python-pip
+
+    RUN pip install elasticsearch
+
+    WORKDIR /usr/src/app
+
+    CMD '/bin/bash'
+
+
+Creamos una instancia con el siguiente commando
+
+    docker build -t linking_example_image .
+
+
+    docker run -i -t --link elastic_linking_example:elasticsearch_1 --link  db_linking_example:db1 linking_example_image 
+
+
+
